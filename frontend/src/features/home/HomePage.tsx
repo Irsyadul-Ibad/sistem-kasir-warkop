@@ -94,6 +94,14 @@ export default function HomePage() {
             <span className="block font-extrabold">Menu & harga</span>
             <span className="mt-1 block text-sm text-muted">Tambah menu, ubah harga, atau nonaktifkan</span>
           </button>
+          <button onClick={() => navigate("/owner/tables")} className="rounded-2xl border border-line bg-white p-5 text-left hover:border-brand">
+            <span className="block font-extrabold">Meja & QR pesanan</span>
+            <span className="mt-1 block text-sm text-muted">Buat QR unik agar pelanggan bisa pesan dan bayar lewat Midtrans</span>
+          </button>
+          <button onClick={() => navigate("/orders")} className="rounded-2xl border border-line bg-white p-5 text-left hover:border-brand">
+            <span className="block font-extrabold">Pesanan QR</span>
+            <span className="mt-1 block text-sm text-muted">Lihat antrean pesanan pelanggan dan status pembayarannya</span>
+          </button>
           <button onClick={() => navigate("/expenses")} className="rounded-2xl border border-line bg-white p-5 text-left hover:border-brand">
             <span className="block font-extrabold">Pengeluaran</span>
             <span className="mt-1 block text-sm text-muted">Catat dan pantau biaya operasional</span>

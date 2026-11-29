@@ -328,6 +328,7 @@ export default function KasirPage() {
           </div>
           <div className="flex items-center gap-2">
             <Link to="/shift" className="grid h-11 place-items-center rounded-xl border border-line bg-white px-3 text-sm font-bold hover:border-brand">Shift</Link>
+            <Link to="/orders" className="grid h-11 place-items-center rounded-xl border border-line bg-white px-3 text-sm font-bold hover:border-brand">Pesanan QR</Link>
             {user?.role === "owner" && (
               <button onClick={() => navigate("/")} className="h-11 rounded-xl border border-line bg-white px-3 text-sm font-bold hover:border-brand">
                 Panel owner
@@ -433,8 +434,9 @@ export default function KasirPage() {
         </div>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 grid h-16 grid-cols-4 border-t border-line bg-white lg:hidden" aria-label="Navigasi kasir">
+      <nav className="fixed inset-x-0 bottom-0 z-10 grid h-16 grid-cols-5 border-t border-line bg-white lg:hidden" aria-label="Navigasi kasir">
         <Link to="/kasir" className={`grid place-items-center font-bold ${location.pathname === "/" || location.pathname === "/kasir" ? "text-brand" : "text-muted"}`}>Kasir</Link>
+        <Link to="/orders" className={`grid place-items-center text-xs font-bold ${location.pathname === "/orders" ? "text-brand" : "text-muted"}`}>Pesanan QR</Link>
         <Link to="/expenses" className="grid place-items-center font-bold text-muted">Pengeluaran</Link>
         <Link to="/debts" className="grid place-items-center font-bold text-muted">Bon</Link>
         <Link to="/transactions" className={`grid place-items-center font-bold ${location.pathname.startsWith("/transactions") ? "text-brand" : "text-muted"}`}>Riwayat</Link>

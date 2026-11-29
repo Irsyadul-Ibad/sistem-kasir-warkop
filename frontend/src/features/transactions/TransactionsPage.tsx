@@ -21,7 +21,7 @@ type TransactionPage = {
   meta: { total: number; current_page: number; last_page: number };
 };
 
-const methodLabels: Record<string, string> = { cash: "Tunai", qris: "QRIS", transfer: "Transfer", debt: "Bon" };
+const methodLabels: Record<string, string> = { cash: "Tunai", qris: "QRIS", transfer: "Transfer", debt: "Bon", midtrans: "Midtrans" };
 
 function todayInJakarta() {
   const parts = new Intl.DateTimeFormat("en-CA", {

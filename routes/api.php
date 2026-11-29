@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\V1\DebtController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\PublicMenuController;
+use App\Http\Controllers\Api\QrOrderController;
+use App\Http\Controllers\Api\DiningTableController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -41,9 +43,15 @@ Route::prefix('v1')->group(function () {
         Route::get('shifts/current', [ShiftController::class, 'current']);
         Route::post('shifts', [ShiftController::class, 'open']);
         Route::post('shifts/{shift}/close', [ShiftController::class, 'close']);
+        Route::get('orders/queue', [QrOrderController::class, 'queue']);
+        Route::patch('orders/{order}/status', [QrOrderController::class, 'advance']);
 
         // Hanya owner
         Route::middleware('role:owner')->group(function () {
+            Route::get('tables', [DiningTableController::class, 'index']);
+            Route::post('tables', [DiningTableController::class, 'store']);
+            Route::put('tables/{table}', [DiningTableController::class, 'update']);
+            Route::post('tables/{table}/regenerate-token', [DiningTableController::class, 'regenerate']);
             Route::post('menus', [MenuController::class, 'store']);
             Route::put('menus/{menu}', [MenuController::class, 'update']);
             Route::put('expenses/{expense}', [ExpenseController::class, 'update']);
@@ -58,6 +66,10 @@ Route::prefix('v1')->group(function () {
 
 Route::get('public/menus', [PublicMenuController::class, 'index'])
     ->middleware('throttle:60,1');
+Route::get('public/m/{token}/menu', [QrOrderController::class, 'menu'])->middleware('throttle:60,1');
+Route::post('public/m/{token}/orders', [QrOrderController::class, 'store'])->middleware('throttle:10,1');
+Route::get('public/orders/{code}', [QrOrderController::class, 'show'])->middleware('throttle:30,1');
+Route::post('public/midtrans/notification', [QrOrderController::class, 'notification']);
 
             // Route::post('categories', [CategoryController::class, 'store']);
             // Route::put('categories/{category}', [CategoryController::class, 'update']);

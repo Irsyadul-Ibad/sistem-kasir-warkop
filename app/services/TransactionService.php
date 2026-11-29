@@ -7,11 +7,51 @@ use App\Models\Customer;
 use App\Models\AuditLog;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\QrOrder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TransactionService
 {
+    public function createFromQrOrder(User $user, QrOrder $order): Transaction
+    {
+        return DB::transaction(function () use ($user, $order) {
+            $existing = Transaction::with('items')
+                ->where('client_uuid', $order->client_uuid)
+                ->first();
+            if ($existing) {
+                return $existing;
+            }
+
+            $order->loadMissing(['items', 'table']);
+            $transaction = Transaction::create([
+                'client_uuid' => $order->client_uuid,
+                'invoice_no' => $this->nextInvoiceNo(),
+                'user_id' => $user->id,
+                'table_label' => $order->table->label,
+                'subtotal' => $order->subtotal,
+                'discount' => 0,
+                'total' => $order->total,
+                'payment_method' => 'midtrans',
+                'amount_paid' => $order->total,
+                'change_amount' => 0,
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+
+            $transaction->items()->createMany($order->items->map(fn ($item) => [
+                'menu_id' => $item->menu_id,
+                'menu_name_snapshot' => $item->menu_name_snapshot,
+                'price_snapshot' => $item->price_snapshot,
+                'qty' => $item->qty,
+                'note' => $item->note,
+                'line_total' => $item->line_total,
+            ])->all());
+
+            return $transaction->load(['items', 'customer']);
+        });
+    }
+
     public function void(User $user, Transaction $transaction, string $reason): Transaction
     {
         return DB::transaction(function () use ($user, $transaction, $reason) {
