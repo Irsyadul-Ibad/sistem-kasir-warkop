@@ -39,12 +39,12 @@ php artisan key:generate
 Atur `.env` sesuai database yang digunakan. Contoh PostgreSQL:
 
 ```dotenv
-DB_CONNECTION=pgsql
+DB_CONNECTION=sesuai database kalian
 DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=sistem_kasir_warkop
-DB_USERNAME=postgres
-DB_PASSWORD=password-database
+DB_PORT=sesuaikan
+DB_DATABASE=sesuaikan
+DB_USERNAME=sesuaikan
+DB_PASSWORD=sesuaikan dengan password database kalian
 ```
 
 Atur `FRONTEND_URL` agar sesuai alamat aplikasi. Untuk akses dari browser di laptop yang sama:
