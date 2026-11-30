@@ -1,66 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Kasir Warkop
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi kasir dan pencatatan keuangan untuk Warkop Pak Haji. Satu backend Laravel menyediakan API untuk aplikasi kasir React dan halaman pemesanan pelanggan lewat QR meja. Pembayaran pesanan QR menggunakan Midtrans Snap; pesanan hanya dicatat sebagai transaksi setelah status pembayaran terverifikasi.
 
-## About Laravel
+## Analisis proyek saat ini
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Proyek ini merupakan aplikasi monolitik Laravel 12 dengan frontend React, TypeScript, dan Vite yang source-nya berada di `frontend/`. Hasil build frontend diletakkan di `public/app/` dan dimuat pada URL `/app`. Route web Laravel juga menyediakan login crew dan dashboard owner berbasis Blade.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Implementasi yang tersedia:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Login owner/kasir dan autentikasi API menggunakan Laravel Sanctum.
+- POS: pilih menu, kategori, keranjang, catatan item, pembayaran tunai/QRIS/transfer/bon, kembalian, struk, dan riwayat transaksi.
+- Keuangan: pencatatan pengeluaran, daftar bon, pembayaran bon, serta buka/tutup shift.
+- Owner: pengelolaan menu, pengguna, meja, QR meja, dashboard ringkasan, dan transaksi.
+- Pemesanan QR publik tanpa akun: menu aktif, keranjang, catatan, nama opsional, meja terisi dari QR, pembayaran Midtrans, serta halaman status pesanan.
+- Antrean pesanan QR untuk crew; status pesanan dapat dilanjutkan dari dibayar ke diproses, siap, lalu selesai. Antrean diperbarui berkala dengan polling.
+- Penyimpanan nominal dalam integer rupiah dan snapshot harga/nama menu pada item transaksi.
 
-## Learning Laravel
+README bawaan Laravel dan dokumen rancangan lama tidak sepenuhnya menggambarkan kode saat ini. Fitur yang direncanakan namun belum diimplementasikan secara penuh termasuk mode offline/PWA, sinkronisasi offline, pembaruan pesanan realtime berbasis WebSocket, serta ekspor laporan Excel/PDF. Status pelanggan otomatis diperbarui saat menunggu pembayaran; untuk melihat perubahan status dapur setelah dibayar, pelanggan dapat memuat ulang halaman status.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP 8.2+, Laravel 12, Laravel Sanctum
+- PostgreSQL atau MySQL (SQLite tersedia untuk pengembangan sesuai konfigurasi Laravel)
+- Node.js dan npm
+- React 19, TypeScript, Vite, React Router, TanStack Query, Zustand
+- Midtrans Snap untuk checkout pesanan QR meja
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Persiapan lokal
 
-## Laravel Sponsors
+Pastikan PHP, Composer, Node.js/npm, dan database sudah terpasang. Buat database kosong, lalu dari root proyek:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-### Premium Partners
+Atur `.env` sesuai database yang digunakan. Contoh PostgreSQL:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sistem_kasir_warkop
+DB_USERNAME=postgres
+DB_PASSWORD=password-database
+```
 
-## Contributing
+Atur `FRONTEND_URL` agar sesuai alamat aplikasi. Untuk akses dari browser di laptop yang sama:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```dotenv
+APP_URL=http://127.0.0.1:8000
+FRONTEND_URL=http://127.0.0.1:8000/app
+```
 
-## Code of Conduct
+Seeder membuat akun demo dan data menu/kategori awal. Jalankan hanya pada database pengembangan yang masih kosong:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate --seed
+```
 
-## Security Vulnerabilities
+Kredensial demo dari seeder:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Peran | Username | Password |
+|---|---|---|
+| Owner | `owner` | `owner123` |
+| Kasir | `cashier` | `cashier123` |
 
-## License
+Segera ganti atau hapus akun demo sebelum aplikasi digunakan dengan data nyata. Seeder user bukan idempoten dan jangan dijalankan berulang pada database yang sudah berisi akun.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Build dan jalankan
+
+Build aplikasi React:
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
+Build menghasilkan asset di `public/app/`. Jalankan aplikasi:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Buka `http://127.0.0.1:8000/login`. Jika mengubah kode frontend, jalankan kembali `npm run build` agar file `public/app/` ikut diperbarui.
+
+Untuk membuka dari ponsel pada Wi-Fi yang sama, jalankan server dengan `--host=0.0.0.0`, kemudian gunakan IP LAN laptop (bukan `127.0.0.1`) di browser ponsel. Contoh: `http://192.168.1.10:8000`. Pastikan firewall mengizinkan koneksi lokal.
+
+## Konfigurasi Midtrans Sandbox
+
+Fitur pesanan QR memakai Snap Redirect. Kredensial diambil dari **Sandbox** Midtrans Merchant Administration Portal → **Settings → Access Keys**. Buat Server Key dengan izin **Snap Checkout: Write** (aplikasi membuat transaksi) dan **Core API: Read** (aplikasi memeriksa status). Gunakan Signature Secret Key Sandbox terpisah untuk memverifikasi notifikasi.
+
+Isi `.env` di root proyek:
+
+```dotenv
+MIDTRANS_SERVER_KEY=SB-Mid-server-isi_dengan_server_key_sandbox
+MIDTRANS_SIGNATURE_KEY=isi_dengan_signature_secret_key_sandbox
+MIDTRANS_IS_PRODUCTION=false
+```
+
+Jangan menggunakan Client Key sebagai Server Key. Jangan menaruh key di kode frontend, commit, tangkapan layar, atau chat. Setelah menyimpan `.env`:
+
+```bash
+php artisan config:clear
+```
+
+Hentikan lalu mulai ulang server Laravel. Untuk menerima notifikasi pembayaran, atur **Payment Notification URL** di dashboard Midtrans Sandbox menuju:
+
+```text
+https://domain-publik-anda/api/public/midtrans/notification
+```
+
+URL `localhost` atau `127.0.0.1` tidak dapat diakses oleh server Midtrans; gunakan domain publik HTTPS atau tunnel yang aktif. Ketika pengembangan lokal tanpa webhook, halaman status mencoba memeriksa status melalui Core API. Layanan tersebut tetap harus dapat menjangkau Midtrans.
+
+Pesanan QR kedaluwarsa setelah 15 menit. Setelah pembayaran sukses terverifikasi, aplikasi membuat transaksi dengan metode `midtrans`, menyimpan nama meja, dan menampilkan pesanan pada antrean crew.
+
+## Alur penggunaan
+
+1. Login sebagai owner dan buka **Meja & QR pesanan**.
+2. Tambahkan meja, lalu cetak QR atau salin link meja.
+3. Pelanggan scan QR, pilih menu, dan kirim pesanan. Nomor meja ditentukan oleh token QR.
+4. Pelanggan membayar pada halaman Midtrans. Sesudah sukses, status pesanan dan transaksi diperbarui oleh backend.
+5. Kasir/crew membuka **Pesanan QR**, lalu menandai pesanan mulai diproses, siap diantar, dan selesai.
+
+Pemilik dapat membuat ulang token meja; QR lama akan langsung tidak berlaku. Link QR dibuat berdasarkan alamat browser yang sedang membuka panel, jadi saat menyiapkan QR untuk penggunaan pelanggan pastikan panel dibuka dari domain/IP yang memang bisa dijangkau perangkat pelanggan.
+
+## Route aplikasi penting
+
+| URL | Akses | Kegunaan |
+|---|---|---|
+| `/login` | Crew | Login owner/kasir |
+| `/app` | Crew | POS atau panel owner |
+| `/app/owner/tables` | Owner | Kelola meja dan QR |
+| `/app/orders` | Crew | Antrean pesanan QR |
+| `/app/m/{token}` | Publik | Menu, pesan, dan checkout dari QR meja |
+| `/app/pesanan/{code}` | Publik | Lihat status pesanan |
+| `/owner` | Owner | Dashboard owner berbasis Laravel |
+
+API crew berada di `/api/v1/*` dan memerlukan autentikasi. API pelanggan berada di `/api/public/*`; endpoint publik untuk meja, pesanan, status, dan notifikasi Midtrans didefinisikan di `routes/api.php`.
+
+## Perintah pengembangan
+
+```bash
+# Daftar route
+php artisan route:list
+
+# Jalankan test backend yang tersedia
+php artisan test
+
+# Build/typecheck frontend
+cd frontend
+npm run build
+npm run lint
+```
+
+Tidak ada script test frontend pada `frontend/package.json` saat ini.
+
+## Catatan keamanan dan operasional
+
+- `.env` dan seluruh kredensial Midtrans bersifat rahasia; jangan commit atau bagikan.
+- Gunakan key Sandbox hanya untuk pengujian. Jangan set `MIDTRANS_IS_PRODUCTION=true` sampai key Production dan endpoint Production memang siap.
+- Jangan menganggap URL callback browser sebagai bukti pembayaran. Backend mengandalkan validasi notifikasi Midtrans dan pemeriksaan status server-side.
+- Data nominal disimpan sebagai integer rupiah; jangan mengirim nominal yang dihitung browser sebagai sumber kebenaran.
+- Backup database sebelum deploy atau menjalankan migrasi pada database yang berisi data penting.
